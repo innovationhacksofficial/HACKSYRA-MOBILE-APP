@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "HACKSYRA",
+    "slug": "hacksyra",
+    "scheme": ["hacksyra", "in.innovationhacks.hacksyra"],
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "jsEngine": "hermes",
+    "backgroundColor": "#FFFFFF",
+    "primaryColor": "#1565D8",
+    "splash": {
+      "image": "./assets/ih_logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.innovationhacks.hacksyra",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan participant ticket QR codes to check them in at your hackathon.",
+        "NSPhotoLibraryUsageDescription": "Upload hackathon cover images, logos, and profile photos."
+      }
+    },
+    "android": {
+      "package": "in.innovationhacks.hacksyra",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/ih_logo.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "permissions": [
+        "CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "./plugins/withAndroidSecurity",
+      "expo-router",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow HACKSYRA to scan ticket QR codes for event check-in.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow HACKSYRA to select images for covers, logos, and avatars."
+        }
+      ],
+      "expo-image",
+      "expo-sharing",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "tsconfigPaths": true
+    }
+  }
+}

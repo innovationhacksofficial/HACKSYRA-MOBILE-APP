@@ -1,0 +1,686 @@
+/* tokens */
+.auth-root {
+  --speed: 1;
+  --px: 0px;
+  --py: 0px;
+
+  --su-top: 56%;
+  --su-bot: 38%;
+  --li-top: 44%;
+  --li-bot: 62%;
+
+  --exit-dur: calc(0.7s * var(--speed));
+  --sweep-delay: calc(0.65s * var(--speed));
+  --sweep-dur: calc(2s * var(--speed));
+  --enter-base: calc(2s * var(--speed));
+  --enter-dur: calc(0.7s * var(--speed));
+
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-family: var(--font-poppins), "Poppins", system-ui, sans-serif;
+}
+
+.auth-root,
+.auth-root[data-theme="light"] {
+  --page: #F8FBFF;
+  --card: #FFFFFF;
+  --text: #0B1B3A;
+  --muted: #5B6B8A;
+  --line: #A4B7D5;
+  --accent: #1065D9;
+  --accent-bright: #2EA8FF;
+  --glow: rgba(16, 101, 217, 0.35);
+  --glow-soft: rgba(16, 101, 217, 0.14);
+  --glow-inset: rgba(16, 101, 217, 0.045);
+  --panel-grad: linear-gradient(45deg, #0A3A8F 0%, #1252B3 35%, #1A7BE8 100%);
+  --panel-text: #FFFFFF;
+}
+
+.auth-root[data-theme="dark"] {
+  --page: #050E24;
+  --card: #071633;
+  --text: #FFFFFF;
+  --muted: #93B4E2;
+  --line: rgba(255, 255, 255, 0.75);
+  --accent: #2EA8FF;
+  --accent-bright: #2EA8FF;
+  --glow: rgba(46, 168, 255, 0.55);
+  --glow-soft: rgba(46, 168, 255, 0.22);
+  --glow-inset: rgba(46, 168, 255, 0.066);
+  --panel-grad: linear-gradient(45deg, #071633 0%, #2EA8FF 100%);
+  --panel-text: #FFFFFF;
+}
+
+.auth-page-bg {
+  background-color: var(--page);
+  min-height: 100%;
+}
+
+/* Full viewport page tint synced with active data-theme */
+.auth-root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-color: var(--page);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* card */
+.auth-card {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 100dvh;
+  background-color: var(--card);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 0;
+  contain: layout paint;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* panel-sweep */
+.auth-panel-edge,
+.auth-panel-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  contain: strict;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.auth-panel-edge {
+  background: var(--accent);
+}
+
+.auth-panel-fill {
+  background: var(--panel-grad);
+  z-index: 5;
+}
+
+/* 2px solid accent diagonal edge shifted horizontally under main panel layer */
+.auth-card[data-mode="signup"] .auth-panel-edge {
+  transform: translate3d(2px, 0, 0);
+}
+
+.auth-card[data-mode="login"] .auth-panel-edge {
+  transform: translate3d(-2px, 0, 0);
+}
+
+/* Static resting clip-path states */
+.auth-card[data-mode="signup"][data-sweep="idle"] .auth-panel-edge,
+.auth-card[data-mode="signup"][data-sweep="idle"] .auth-panel-fill {
+  clip-path: polygon(0 0, var(--su-top) 0, var(--su-top) 0, var(--su-bot) 100%, 0 100%);
+}
+
+.auth-card[data-mode="login"][data-sweep="idle"] .auth-panel-edge,
+.auth-card[data-mode="login"][data-sweep="idle"] .auth-panel-fill {
+  clip-path: polygon(var(--li-top) 0, 100% 0, 100% 100%, var(--li-bot) 100%, var(--li-top) 0);
+}
+
+/* Signature 5-point diagonal sweep (2.0s duration, 0.65s delay after click) */
+.auth-card[data-sweep="to-signup"] .auth-panel-edge,
+.auth-card[data-sweep="to-signup"] .auth-panel-fill {
+  will-change: clip-path;
+  animation: auth-diag-sweep var(--sweep-dur) linear var(--sweep-delay) both;
+}
+
+.auth-card[data-sweep="to-login"] .auth-panel-edge,
+.auth-card[data-sweep="to-login"] .auth-panel-fill {
+  will-change: clip-path;
+  animation: auth-diag-sweep var(--sweep-dur) linear var(--sweep-delay) reverse both;
+}
+
+@keyframes auth-diag-sweep {
+  0% {
+    clip-path: polygon(var(--li-top) 0, 100% 0, 100% 100%, var(--li-bot) 100%, var(--li-top) 0);
+  }
+  7.5% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 73% 100%, 0 3%);
+  }
+  14% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 64% 100%, 0 41%);
+  }
+  21% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 45% 100%, 0 71%);
+  }
+  27.5% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 5% 100%, 0 96%);
+  }
+  34% {
+    clip-path: polygon(0 0, 100% 0, 100% 96%, 0 100%, 0 100%);
+  }
+  41% {
+    clip-path: polygon(0 0, 100% 0, 100% 77%, 31% 100%, 0 100%);
+  }
+  47.5% {
+    clip-path: polygon(0 0, 100% 0, 100% 56%, 28% 100%, 0 100%);
+  }
+  54% {
+    clip-path: polygon(0 0, 100% 0, 100% 31%, 23% 100%, 0 100%);
+  }
+  61% {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 23% 100%, 0 100%);
+  }
+  67.5% {
+    clip-path: polygon(0 0, 82% 0, 82% 0, 24% 100%, 0 100%);
+  }
+  74% {
+    clip-path: polygon(0 0, 68% 0, 68% 0, 28% 100%, 0 100%);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    clip-path: polygon(0 0, var(--su-top) 0, var(--su-top) 0, var(--su-bot) 100%, 0 100%);
+  }
+}
+
+/* content-motion */
+.auth-content-grid {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  flex: 1;
+  min-height: 100dvh;
+}
+
+/* Form panes stay strictly on their clear side (43% < 44% and 57% > 56%) so text never crosses the diagonal */
+.auth-form-pane,
+.auth-panel-pane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px clamp(20px, 3vw, 44px);
+  contain: layout style;
+}
+
+.auth-form-pane[data-side="signup"] {
+  right: 0;
+  width: 43%;
+  align-items: center;
+}
+
+.auth-form-pane[data-side="login"] {
+  left: 0;
+  width: 43%;
+  align-items: center;
+}
+
+.auth-panel-pane[data-side="signup"] {
+  left: 0;
+  width: 39%;
+  color: var(--panel-text);
+  padding: 36px clamp(16px, 2vw, 28px) 36px clamp(28px, 4.5vw, 68px);
+}
+
+.auth-panel-pane[data-side="login"] {
+  right: 0;
+  width: 39%;
+  color: var(--panel-text);
+  text-align: right;
+  padding: 36px clamp(28px, 4.5vw, 68px) 36px clamp(16px, 2vw, 28px);
+}
+
+.auth-pane-hidden {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.auth-pane-hidden .auth-item {
+  opacity: 0;
+}
+
+.auth-item {
+  --step: 0.1s;
+}
+
+/* Active items on hover/settle stay cleanly at rest; promote GPU layers only while transitioning */
+.auth-pane-anim .auth-item {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Pause duplicate spinning orb/rings on the hidden side so zero offscreen frames are burned */
+.auth-pane-hidden .orb-spinner-fast,
+.auth-pane-hidden .orb-logo-spin,
+.auth-pane-hidden .orb-ring-spin {
+  animation-play-state: paused !important;
+}
+
+/* EXIT directions (GPU compositor only — transform + opacity, zero blur readback lag) */
+.auth-item-exit {
+  transition:
+    transform var(--exit-dur) cubic-bezier(0.4, 0, 0.2, 1),
+    opacity var(--exit-dur) cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(var(--step) * var(--i, 0) * var(--speed));
+  opacity: 0;
+}
+
+.auth-form-pane[data-side="login"] .auth-item-exit {
+  transform: translate3d(-115%, 0, 0) scale(0.97);
+}
+
+.auth-form-pane[data-side="signup"] .auth-item-exit {
+  transform: translate3d(115%, 0, 0) scale(0.97);
+}
+
+.auth-panel-pane[data-side="login"] .auth-item-exit {
+  transform: translate3d(115%, 0, 0) scale(0.97);
+}
+
+.auth-panel-pane[data-side="signup"] .auth-item-exit {
+  transform: translate3d(-115%, 0, 0) scale(0.97);
+}
+
+/* ENTER keyframes (first load 0.2s delay, switch 2.0s delay + stagger) */
+.auth-item-enter-right {
+  animation: auth-enter-from-right var(--enter-dur) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc((var(--enter-delay-base, 2s) + var(--step) * var(--i, 0)) * var(--speed));
+}
+
+.auth-item-enter-left {
+  animation: auth-enter-from-left var(--enter-dur) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc((var(--enter-delay-base, 2s) + var(--step) * var(--i, 0)) * var(--speed));
+}
+
+@keyframes auth-enter-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(115%, 0, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes auth-enter-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* inputs */
+.auth-underline-group {
+  position: relative;
+  margin-top: 10px;
+}
+
+.auth-underline-input {
+  width: 100%;
+  height: 50px;
+  padding: 14px 36px 6px 0;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color calc(0.4s * var(--speed)) ease;
+}
+
+.auth-underline-input.has-two-right {
+  padding-right: 68px;
+}
+
+.auth-underline-input::placeholder {
+  color: transparent;
+}
+
+.auth-underline-label {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--muted);
+  pointer-events: none;
+  transform-origin: left center;
+  transition:
+    transform calc(0.5s * var(--speed)) ease,
+    color calc(0.5s * var(--speed)) ease;
+}
+
+.auth-underline-icon {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text);
+  pointer-events: none;
+  transition: color calc(0.5s * var(--speed)) ease;
+}
+
+.auth-underline-input:focus,
+.auth-underline-input:not(:placeholder-shown) {
+  border-bottom-color: var(--accent);
+}
+
+.auth-underline-input:focus + .auth-underline-label,
+.auth-underline-input:not(:placeholder-shown) + .auth-underline-label,
+.auth-underline-input:-webkit-autofill + .auth-underline-label {
+  transform: translateY(-23px) scale(0.82);
+  color: var(--accent);
+}
+
+.auth-underline-input:focus ~ .auth-underline-icon,
+.auth-underline-input:not(:placeholder-shown) ~ .auth-underline-icon {
+  color: var(--accent);
+}
+
+/* Dark theme native calendar / autofill contrast fix */
+.auth-root[data-theme="dark"] .auth-underline-input:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.auth-role-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.auth-role-tab {
+  flex: 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color calc(0.25s * var(--speed)) ease, background-color calc(0.25s * var(--speed)) ease;
+}
+
+.auth-role-tab[data-active="true"] {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.auth-oauth-link {
+  width: 100%;
+  height: 46px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition:
+    border-color calc(0.25s * var(--speed)) ease,
+    color calc(0.25s * var(--speed)) ease,
+    transform calc(0.2s * var(--speed)) ease;
+}
+
+.auth-oauth-link:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.auth-oauth-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* button */
+.auth-pill-btn {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  border-radius: 9999px;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 15.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform calc(0.18s * var(--speed)) ease;
+}
+
+.auth-pill-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 300%;
+  background: linear-gradient(#0A3A8F, #2EA8FF, #0A3A8F, #2EA8FF);
+  z-index: 0;
+  transform: translate3d(0, -33.333%, 0);
+  transition: transform calc(0.45s * var(--speed)) cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.auth-pill-btn:hover:not(:disabled)::before {
+  transform: translate3d(0, 0, 0);
+}
+
+.auth-pill-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.auth-pill-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-pill-btn > span,
+.auth-pill-btn > svg {
+  position: relative;
+  z-index: 1;
+}
+
+/* mascot */
+.mascot-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout style paint;
+}
+
+.mascot-shake[data-mood="error"] {
+  animation: mascot-error-shake calc(0.3s * var(--speed)) ease;
+}
+
+@keyframes mascot-error-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  50% {
+    transform: translate3d(6px, 0, 0);
+  }
+  75% {
+    transform: translate3d(-4px, 0, 0);
+  }
+}
+
+.mascot-eyes {
+  transform: translate3d(0, 0, 0);
+  transition: transform 90ms linear;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.orb-spinner-fast {
+  animation: orb-spin 1.8s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.orb-logo-spin {
+  animation: orb-spin 3.6s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.orb-ring-spin {
+  animation: orb-spin-rev 6s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes orb-spin {
+  from {
+    transform: rotate3d(0, 0, 1, 0deg);
+  }
+  to {
+    transform: rotate3d(0, 0, 1, 360deg);
+  }
+}
+
+@keyframes orb-spin-rev {
+  from {
+    transform: rotate3d(0, 0, 1, 360deg);
+  }
+  to {
+    transform: rotate3d(0, 0, 1, 0deg);
+  }
+}
+
+/* Mobile (<768px): 140px diagonal header on top, form below, vertical blur-slide stagger */
+@media (max-width: 767px) {
+  .auth-card {
+    min-height: 100dvh;
+    border-width: 0;
+  }
+
+  .auth-panel-edge,
+  .auth-panel-fill {
+    height: 140px;
+    bottom: auto;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%) !important;
+    animation: none !important;
+  }
+
+  .auth-card[data-mode="signup"] .auth-panel-edge,
+  .auth-card[data-mode="login"] .auth-panel-edge {
+    transform: translate3d(0, 2px, 0);
+  }
+
+  .auth-content-grid {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .auth-panel-pane[data-side="signup"],
+  .auth-panel-pane[data-side="login"] {
+    position: relative;
+    width: 100%;
+    height: 140px;
+    text-align: left;
+    padding: 14px 20px;
+  }
+
+  .auth-form-pane[data-side="signup"],
+  .auth-form-pane[data-side="login"] {
+    position: relative;
+    width: 100%;
+    padding: 24px 20px 32px;
+    align-items: center;
+  }
+
+  .auth-pane-hidden {
+    display: none;
+  }
+
+  .auth-item-enter-right,
+  .auth-item-enter-left {
+    animation-name: auth-enter-vertical;
+    animation-delay: calc((0.15s + 0.05s * var(--i, 0)) * var(--speed));
+  }
+
+  .auth-item-exit {
+    transform: translate3d(0, -20px, 0) !important;
+  }
+
+  @keyframes auth-enter-vertical {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+/* Reduced motion: 200ms cross-fade, zero blur/slide/sweep */
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel-edge,
+  .auth-panel-fill {
+    animation: none !important;
+  }
+
+  .auth-item-enter-right,
+  .auth-item-enter-left {
+    animation: auth-fade-only 200ms ease both !important;
+    animation-delay: 0ms !important;
+  }
+
+  .auth-item-exit {
+    transition: opacity 200ms ease !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .orb-spinner-fast,
+  .orb-logo-spin,
+  .orb-ring-spin,
+  .mascot-shake {
+    animation: none !important;
+  }
+
+  @keyframes auth-fade-only {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
